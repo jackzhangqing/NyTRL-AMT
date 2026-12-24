@@ -30,6 +30,16 @@ In synthetic tests with composite interference, NyTRL brought apparent resistivi
 
 **Figure 3. Waveforms and amplitude distributions.** The mixture retains the plateaus and oscillations of the interference. The background introduces smaller variations within each plateau. Vertical scales differ between panels.
 
+## NyTRL workflow and training targets
+
+![Figure 4. The detector identifies candidate intervals, the network reconstructs the observation and the masked reconstruction is subtracted before the AMT responses are assessed.](docs/assets/Fig04-nytrl-workflow.png)
+
+**Figure 4. NyTRL workflow.** A multiscale detector marks intervals likely to contain interference. The network sees the entire window, but only the marked samples contribute directly to the reconstruction loss. Subtracting the masked reconstruction leaves the observations outside these intervals unchanged.
+
+[![Figure 5. Three training schemes use a clean signal, a second noisy observation or the input itself as the target.](docs/assets/Fig05-training-targets.png)](docs/assets/Fig05-training-targets.pdf)
+
+**Figure 5. Choice of training target.** From left to right, the targets are a clean reference, a second noisy observation of the same signal and the contaminated input itself. NyTRL uses the third approach and treats the masked reconstruction as an estimate of interference. [Open the original PDF](docs/assets/Fig05-training-targets.pdf).
+
 ## Run a small example
 
 The default training demo generates test signals in memory. To inspect the detector on field data, use the [two training excerpts](data/README.md#field-training-excerpts) and their paired masks. The four [synthetic examples](data/README.md#synthetic-inputs) illustrate signal addition separately.

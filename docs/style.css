@@ -50,6 +50,8 @@ p {color:var(--muted)}
 .survey .rule,footer .rule {border-color:#45646d;color:#b9d2d9;font-size:13px}
 .block {padding:clamp(60px,6vw,90px) 0}
 .figures {background:var(--mist)}
+#nytrl {background:#fff}
+#code {border-top:1px solid var(--line)}
 .figures h2 {margin-bottom:42px}
 article {grid-template-columns:31% 1fr;gap:7%;padding:44px 0;border-top:1px solid var(--line)}
 article:last-child {padding-bottom:0}

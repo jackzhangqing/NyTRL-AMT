@@ -12,7 +12,7 @@
 <a class="skip" href="#survey">Skip to survey coverage</a>
 <header id="top"><nav class="wrap" aria-label="Main navigation">
   <a class="brand" href="#top"><svg aria-hidden="true" width="38" height="34" viewBox="0 0 38 34"><path d="M1 17h6l3-8 4 19 5-25 5 23 4-14 3 5h6" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" fill="none"/></svg>NyTRL</a>
-  <div class="nav"><a href="#survey">Survey</a><a href="#method">Interference</a><a href="#code">Code &amp; data</a><a href="#contact">Contact</a></div>
+  <div class="nav"><a href="#survey">Survey</a><a href="#method">Signals</a><a href="#nytrl">Method</a><a href="#code">Code</a><a href="#contact">Contact</a></div>
   <a class="repo" href="https://github.com/jackzhangqing/NyTRL-AMT">GitHub <span aria-hidden="true">↗</span></a>
 </nav></header>
 <main>
@@ -42,6 +42,24 @@
    <a class="plate" href="assets/Fig03-signal-statistics.png"><img src="assets/Fig03-signal-statistics.png" alt="The amplitude distribution of the mixture resembles that of the composite interference. The background is tightly centred near zero." width="1920" height="816" loading="lazy"><span>View full size ↗</span></a></article>
  </div>
 </section>
+<section id="nytrl" class="figures">
+ <div class="wrap block">
+  <p class="tag">Method</p><h2>NyTRL workflow and training targets</h2>
+  <article>
+   <div><span class="num">Fig. 04</span><h3>Where does the mask act?</h3>
+    <p>The multiscale detector marks candidate intervals before the record is split into 6,000-sample windows. The network sees the whole window. The mask selects the samples that contribute directly to the loss.</p>
+    <p>Subtracting the masked reconstruction leaves the rest of the observation unchanged. The panels on the right show how the study assessed the electromagnetic responses.</p></div>
+   <a class="plate" href="assets/Fig04-nytrl-workflow.png"><img src="assets/Fig04-nytrl-workflow.png" alt="NyTRL workflow from multiscale detection and reconstruction to subtraction and assessment of the AMT responses." width="1909" height="1041" loading="lazy"><span>View full size ↗</span></a>
+  </article>
+  <article>
+   <div><span class="num">Fig. 05</span><h3>One observation, two roles</h3>
+    <p>The first two schemes use a clean reference or a second noisy observation of the same signal as the training target. NyTRL uses the same contaminated record as both input and target.</p>
+    <p>NyTRL treats the masked reconstruction as interference. Because copying the input can also minimise the loss, preserving the natural field requires an independent check.</p>
+    <a class="textlink" href="assets/Fig05-training-targets.pdf">Open original PDF ↗</a></div>
+   <a class="plate" href="assets/Fig05-training-targets.png"><img src="assets/Fig05-training-targets.png" alt="Three diagrams compare a clean target, a second noisy measurement and the observed record itself as training targets." width="2100" height="1380" loading="lazy"><span>View full size ↗</span></a>
+  </article>
+ </div>
+</section>
 <section class="wrap block" id="code">
  <p class="tag">Reference implementation</p><h2>Run the method</h2>
  <div class="run">
@@ -62,7 +80,7 @@ python -m unittest discover -s tests</pre></div>
  </div>
 </section>
 </main>
-<footer id="contact"><div class="wrap"><div class="contact"><div><p class="tag">Data requests</p><h2>Corresponding authors</h2><p>The complete field records for the two case studies are available from the corresponding authors upon reasonable request.</p></div>
+<footer id="contact"><div class="wrap"><div class="contact"><div><p class="tag">Contact</p><h2>Corresponding authors</h2></div>
 <div><p>Rujun Chen<br><a href="mailto:chrujun@csu.edu.cn">chrujun@csu.edu.cn</a></p><p>Xinming Wu<br><a href="mailto:xinmwu@ustc.edu.cn">xinmwu@ustc.edu.cn</a></p></div></div>
 <div class="line rule"><span>NyTRL · Audio-magnetotellurics</span><a href="#top">Back to top ↑</a></div></div></footer>
 <dialog id="zoom"><div class="line"><a id="imagefile" href="assets/Fig01-survey-areas.png">Open image ↗</a><button id="close">Close ×</button></div><div class="viewport"><img alt="" id="large"></div></dialog>

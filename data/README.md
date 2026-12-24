@@ -1,6 +1,6 @@
 # Example records
 
-The [three manuscript figures](../README.md#survey-coverage-and-interference-characteristics) show the survey areas, field interference and amplitude distributions. This version includes two short training excerpts and four synthetic examples. It includes no field validation records.
+[Figures 1–3](../README.md#survey-coverage-and-interference-characteristics) show the survey areas, field interference and amplitude distributions. [Figures 4 and 5](../README.md#nytrl-workflow-and-training-targets) explain the NyTRL workflow and the choice of training target. This version includes two short training excerpts and four synthetic examples. It includes no field validation records.
 
 Each NPZ archive contains one-dimensional numeric arrays at 150 Hz. Load them with `allow_pickle=False`. The file [SHA256SUMS](SHA256SUMS) lists the six checksums.
 
@@ -64,7 +64,3 @@ python -m nytrl.train --field PATH
 ```
 
 Replace `PATH` with the folder containing these files. The bundled excerpts alone do not provide a validation set. By default the detector runs before window extraction. To use a stored mask, pass `--mask-source mask` or `--mask-source archived_mask`. Each archive must contain the corresponding binary array matching the length of `record`.
-
-## Access
-
-The complete field records for the two case studies are available from the corresponding authors upon reasonable request. Contact [Rujun Chen](mailto:chrujun@csu.edu.cn) or [Xinming Wu](mailto:xinmwu@ustc.edu.cn).
