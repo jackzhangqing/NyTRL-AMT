@@ -1,8 +1,8 @@
 # Example records
 
-[Figures 1–3](../README.md#survey-coverage-and-interference-characteristics) show the survey areas, field interference and amplitude distributions. [Figures 4 and 5](../README.md#nytrl-workflow-and-training-targets) explain the NyTRL workflow and the choice of training target. This version includes two short training excerpts and four synthetic examples. It includes no field validation records.
+[Figures 1–3](../README.md#survey-coverage-and-interference-characteristics) show the surveys and signal characteristics. [Figures 4 and 5](../README.md#nytrl-workflow-and-training-targets) explain the workflow and training targets.
 
-Each NPZ archive contains one-dimensional numeric arrays at 150 Hz. Load them with `allow_pickle=False`. The file [SHA256SUMS](SHA256SUMS) lists the six checksums.
+Load the six NPZ files with `allow_pickle=False`. Each contains one-dimensional arrays sampled at 150 Hz. Verify the files with [SHA256SUMS](SHA256SUMS).
 
 ## Field training excerpts
 
@@ -13,9 +13,14 @@ Each file covers one 6,400-sample block (42.67 s) from a different station in th
 | [A](field/train_a_Ex.npz) | Electric $E_x$ | 6,400 | 13,654 bytes |
 | [B](field/train_b_Hy.npz) | Magnetic $H_y$ | 6,400 | 29,461 bytes |
 
-Each file contains the observed `record`, the matching slice of the original `archived_mask` and a `mask` regenerated on the released excerpt alone with seed 0. Both masks are binary detector estimates. The original random draws and exact processing version are unknown.
+Each file pairs the observed `record` with two binary detector estimates. The original random draws and processing version for `archived_mask` are unknown. The detector generates `mask` from the excerpt alone with seed 0.
 
-In A, the archived mask selects 3,200 samples and the regenerated mask selects 1,600. The masks differ at 1,600 positions. In B, both masks select the entire interval. To check the regenerated masks, run the following from the repository root.
+| Excerpt | Samples selected by `archived_mask` | Samples selected by `mask` | Disagreements |
+| --- | ---: | ---: | ---: |
+| A | 3,200 | 1,600 | 1,600 |
+| B | 6,400 | 6,400 | 0 |
+
+Check the regenerated masks from the repository root.
 
 ```python
 from pathlib import Path
@@ -29,7 +34,7 @@ for path in sorted(Path("data/field").glob("train_*.npz")):
 
 ## Synthetic inputs
 
-All four examples share the same relatively quiet field background. Each bundle has three float64 arrays of length 3200 (approximately 21.33 s). Sample by sample, `observation = background + interference`. The background is a field reference and is used here only to illustrate signal addition. It is never supplied as a training target.
+Each example adds interference to the same field background. The three float64 arrays contain 3200 samples each (21.33 s) and satisfy `observation = background + interference`. The background serves only as a reference for signal addition.
 
 | File | Source of the input |
 | --- | --- |
@@ -38,9 +43,9 @@ All four examples share the same relatively quiet field background. Each bundle 
 | [triangular.npz](synthetic/triangular.npz) | Reconstructed from opposite transient responses starting at sample indices 100 and 1500 |
 | [impulse.npz](synthetic/impulse.npz) | Reconstructed from three pairs of opposite impulses |
 
-The single-type cases use the original input definitions in [synthetic.py](../nytrl/synthetic.py). The triangular case evaluates the analytical response of the specified second-order system. Its simulation time grid is separate from the AMT sample clock. The numerical tests compare the reconstruction against the packaged inputs.
+[synthetic.py](../nytrl/synthetic.py) generates the three single-type inputs. The triangular disturbance uses the analytical response of a second-order system on its own simulation grid.
 
-These examples are shorter than a 6000-sample network window. The 12,800-sample detector illustration and its reference mask in Fig. 9 are outside this release. The synthetic arrays are unsuitable for reproducing the detection scores or field experiments.
+These 3200-sample inputs illustrate signal addition. They are too short for a 6000-sample network window. The 12,800-sample record and reference mask in Fig. 9 are not included, so these examples alone cannot reproduce the detection scores.
 
 ## Detector and training demo
 
@@ -51,7 +56,7 @@ python -m nytrl.mask --demo --seed 0 --output mask.npy
 python -m nytrl.train
 ```
 
-The [demo generator](../nytrl/demo.py) creates a 19,200-sample test signal with three sinusoidal bursts over Gaussian noise. It uses separate seeds for training and validation. These signals are for checking the code only. The command above writes the binary detector mask to a new file. The training command regenerates its own masks in memory.
+The [demo generator](../nytrl/demo.py) creates 19,200-sample test signals with three sinusoidal bursts over Gaussian noise. Training and validation use separate seeds. Only the mask command writes a file.
 
 ## Using your own records
 

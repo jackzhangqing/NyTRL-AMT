@@ -55,13 +55,13 @@ python -m nytrl.train
 python -m unittest discover -s tests -v
 ```
 
-The optional mask command writes a new numeric array and refuses to overwrite a file. Training regenerates the masks internally by default, so it does not depend on `mask.npy`. The demonstration draws 24 training windows and six validation windows for one epoch on CPU. It writes no model, plots or predictions. The tests check the data, network topology, detector and loss, including an independent NumPy calculation of MS-SSIM.
+The mask command creates `mask.npy` and refuses to overwrite an existing file. Training generates its own masks in memory. The tests cover the data, network topology, detector and loss, including an independent NumPy calculation of MS-SSIM.
 
 ## Follow the method
 
 1. **Detect candidate intervals** with [mask.py](nytrl/mask.py). Process each component at its recorded amplitude before extracting network windows. At each length of 800, 1600, 3200 and 6400 samples, generate one Gaussian surrogate per non-overlapping block, using the block mean and population standard deviation. The block votes when $\sigma\geq0.2$ and $\mathrm{SSIM}\leq0.1$. A partial block contributes zero at its own scale. Fuse the four votes in order of increasing length using $4b_1+3b_2+2b_3+b_4>3$. Integer tenths preserve the strict boundary. For example, the two longest scales alone cannot activate a sample.
 2. **Extract paired windows** with [data.py](nytrl/data.py). Draw a record and a valid start uniformly with replacement. Crop the observation and mask at the same position. Centre and standardise the 6000-sample observation using its own population standard deviation. A constant window maps to zero. No additional notch filter is applied here.
-3. **Reconstruct the observation** with [model.py](nytrl/model.py). The one-dimensional network follows Fig. 7. Four encoder stages with 48 channels reduce the length from 6000 through 3000, 1500 and 750 to 375. Concatenation is confined to the 750- and 1500-sample decoder stages. The decoder uses 96, 144, 96, 64 and 32 channels along the path and finishes with a linear $1\times1$ convolution. Batch normalisation and nearest-neighbour upsampling are implementation choices. The available working network has a different depth and skip layout.
+3. **Reconstruct the observation** with [model.py](nytrl/model.py). Four 48-channel encoder stages reduce the window length from 6000 to 375 samples. The decoder uses nearest-neighbour upsampling and concatenates features only at 750 and 1500 samples. Channel widths along the reconstruction path are 96, 144, 96, 64 and 32. The convolutional blocks use batch normalisation. A linear $1\times1$ convolution produces the output.
 4. **Apply the masked objective** with [loss.py](nytrl/loss.py). Both the prediction and the target are masked. The input remains intact. The MSE denominator is the full length $T$, including unselected samples.
 5. **Optimise and select parameters** with [train.py](nytrl/train.py). Redraw training windows each epoch, keep validation windows fixed and retain the parameters with the smallest validation loss in memory. The CLI releases them on exit.
 
@@ -82,33 +82,34 @@ $$
 
 The default weights are $\lambda_1=\lambda_2=1$. The five similarity exponents are `[0.0448, 0.2856, 0.3001, 0.2363, 0.1333]`. Use valid seven-sample Gaussian windows with standard deviation 1.5, unit data range, $K_1=0.01$ and $K_2=0.03$. Successive resolutions use average pooling by two. Average local coefficients within each trace before exponentiation, then combine resolutions separately for each trace. These five resolutions are distinct from the four detector block sizes.
 
-The default follows the manuscript product, clipping coefficients to the real-valued range $[0,1]$ before fractional powers. The available source utility first maps each mean coefficient $c$ to $(c+1)/2$. Use `python -m nytrl.train --rescale` for that convention. The two choices can give different losses.
+By default, the code clips each coefficient to $[0,1]$ before taking fractional powers. The `--rescale` option applies the source utility's transformation $(c+1)/2$ first, which changes the loss.
 
 In normalised coordinates the recovered field is $x-M\odot g_\theta(x)$. An identity mapping makes the masked loss zero and removes the entire selected part of the record. Reduced skip connectivity limits direct copying. Low loss alone cannot demonstrate preservation of the natural field.
 
 ## Training settings and scope
 
-| Setting | Small example | Manuscript schedule |
-| --- | ---: | ---: |
-| Window length | 6000 | 6000 |
-| Training draws per epoch | 24 | 40,960 |
-| Fixed validation draws | 6 | 10,240 |
-| Batch size | 2 | 1024 |
-| Epochs | 1 | 100 |
-| Initial learning rate | 0.0001 | 0.0001 |
+| Setting | Demo | `--schedule manuscript` | Reported study |
+| --- | --- | --- | --- |
+| Window length (samples) | 6000 | 6000 | 6000 |
+| Training windows | 24 | 40,960 | 40,960 |
+| Validation windows | 6 | 10,240 | 10,240 |
+| Batch size | 2 | 1024 | 1024 |
+| Epochs | 1 | 100 | 100 |
+| Stopping criterion | Fixed epoch count | Fixed epoch count, no automatic spectral test | Qualitative assessment of persistence spectra |
+| Initial learning rate | 0.0001 | 0.0001 | 0.0001 |
 
-The `--schedule manuscript` option sets the reported counts and learning rate. It requires substantial memory and a user-supplied folder specified with `--field PATH`. See the [input format](data/README.md#using-your-own-records) for training and validation. Assign stations to splits before window sampling.
+Use `--schedule manuscript --field PATH` with [your own training and validation records](data/README.md#using-your-own-records). Split stations before drawing windows. The 1024-window batch requires substantial memory.
 
-The reference uses Adam with betas (0.9, 0.99), epsilon $10^{-8}$, weight decay $10^{-4}$ and ReduceLROnPlateau with patience 10 and factor 0.5. The manuscript describes a qualitative review of persistence spectra. This release uses an epoch limit and implements no automatic spectral stopping test.
+Adam uses betas (0.9, 0.99), epsilon $10^{-8}$ and weight decay $10^{-4}$. ReduceLROnPlateau monitors validation loss with patience 10 and factor 0.5.
 
 ## Data access and provenance
 
 | Item | Scope |
 | --- | --- |
 | Code | PyTorch reference implementation rebuilt from the manuscript and available source utilities |
-| Original experiments | The original software environment, final training split and checkpoint provenance remain unverified. |
-| Materials outside this release | Trained checkpoints, denoising outputs, experiment logs and evaluation pipelines |
-
-The release includes two 6,400-sample excerpts from the training collection, each with archived and regenerated detector masks. No field validation records are included in this version. The station membership of the original training run cannot be verified from the available records.
+| Architecture | The reference code follows Fig. 7. The available working network differs in depth and skip connections. |
+| Original experiments | Unverified software environment, final station split and checkpoint provenance |
+| Included data | Two 6,400-sample training excerpts with archived and regenerated masks, plus four synthetic examples |
+| Outside this release | Field validation records, trained checkpoints, denoising outputs, experiment logs and evaluation pipelines |
 
 The source project builds on Joey Litalien's PyTorch implementation of Noise2Noise. Its [MIT notice](UPSTREAM-LICENSE.txt) is retained for the upstream software. It does not cover the survey data or manuscript figures.
