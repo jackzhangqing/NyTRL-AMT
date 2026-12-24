@@ -4,7 +4,9 @@
 
 Qing Zhang, Rujun Chen, Xinming Wu and HongChun Yao
 
-[Interactive project page](https://jackzhangqing.github.io/NyTRL-AMT/) · [Data guide](data/README.md) · [Python modules](nytrl/) · [Download ZIP](https://github.com/jackzhangqing/NyTRL-AMT/archive/refs/heads/main.zip)
+<!-- [Interactive project page](https://jackzhangqing.github.io/NyTRL-AMT/) · -->
+
+[Data guide](data/README.md) · [Python modules](nytrl/) · [Download ZIP](https://github.com/jackzhangqing/NyTRL-AMT/archive/refs/heads/main.zip)
 
 NyTRL uses the contaminated observation as both network input and reconstruction target. The network receives a complete window. A binary detector mask selects the samples that contribute directly to reconstruction. The method interprets the selected part of the reconstruction as interference and retains the residual.
 
