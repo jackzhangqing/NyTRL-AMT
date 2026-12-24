@@ -1,31 +1,8 @@
 # Example records
 
-All arrays are one-dimensional, numeric and sampled at 150 Hz. Open each NPZ archive with `allow_pickle=False`. [SHA256SUMS](SHA256SUMS) lists the checksums of the seven bundles.
+The [three manuscript figures](../README.md#survey-coverage-and-interference-characteristics) show the survey areas, field interference and amplitude distributions. This release provides four synthetic input bundles. It excludes the field training excerpts and their detector masks.
 
-## Field excerpts
-
-The release contains the first 38,400 samples (256 s) of one component from each of three different stations in the available training collection. Station identifiers and survey coordinates are omitted. Each excerpt comprises six complete 6400-sample detector blocks. A and B form the training subset of the demonstration. C is reserved for the validation example. These labels describe this small demonstration only.
-
-| File | Component | Use in the demo |
-| --- | --- | --- |
-| [train_a_Ex.npz](field/train_a_Ex.npz) | Electric $E_x$ | Training |
-| [train_b_Hy.npz](field/train_b_Hy.npz) | Magnetic $H_y$ | Training |
-| [valid_c_Ey.npz](field/valid_c_Ey.npz) | Electric $E_y$ | Validation |
-
-- `record` contains the observed amplitude in the source scale (float64).
-- `mask` contains the binary decisions produced by [the reference detector](../nytrl/mask.py) with seed 0 on the excerpt (uint8).
-- `archived_mask` contains the matching interval of the original stored detector mask (uint8). Neither detector mask provides independent ground truth.
-
-The two masks differ at 4800 sample positions in excerpt A. They coincide in B and C. Both select the entire excerpt in B. The random draws and exact processing version used for the archived masks are unknown. Keep the two sources distinct when comparing methods. The training command regenerates masks by default. Use `--mask-source mask` or `--mask-source archived_mask` to read the corresponding stored arrays instead.
-
-```python
-import numpy as np
-from nytrl.mask import make_mask
-
-with np.load("data/field/train_a_Ex.npz", allow_pickle=False) as bundle:
-    record = bundle["record"]
-    np.testing.assert_array_equal(make_mask(record, seed=0), bundle["mask"])
-```
+Each NPZ archive contains one-dimensional numeric arrays at 150 Hz. Load them with `allow_pickle=False`. The file [SHA256SUMS](SHA256SUMS) lists the four checksums.
 
 ## Synthetic inputs
 
@@ -41,6 +18,29 @@ All four examples share the same relatively quiet field background. Each bundle 
 The single-type cases use the original input definitions in [synthetic.py](../nytrl/synthetic.py). The triangular case evaluates the analytical response of the specified second-order system. Its simulation time grid is separate from the AMT sample clock. The numerical tests compare the reconstruction against the packaged inputs.
 
 These examples are shorter than a 6000-sample network window. The 12,800-sample detector illustration and its reference mask in Fig. 9 are outside this release. The synthetic arrays are unsuitable for reproducing the detection scores or field experiments.
+
+## Detector and training demo
+
+Run these commands from the repository root.
+
+```bash
+python -m nytrl.mask --demo --seed 0 --output mask.npy
+python -m nytrl.train
+```
+
+The [demo generator](../nytrl/demo.py) creates a 19,200-sample test signal with three sinusoidal bursts over Gaussian noise. It uses separate seeds for training and validation. These signals are for checking the code only. The command above writes the binary detector mask to a new file. The training command regenerates its own masks in memory.
+
+## Using your own records
+
+To create a mask for a single component, use `python -m nytrl.mask trace.npy --seed 0 --output trace_mask.npy`. The detector expects a one-dimensional real array at its original amplitude scale. It also reads the `record` array in an NPZ file. The amplitude threshold depends on the scale of the observations.
+
+For training, prepare separate `train_*.npz` and `valid_*.npz` files in a folder outside the public repository. Each must contain a one-dimensional `record` array with at least 6000 samples. At least 6400 samples are needed for a complete block at every detector scale. Reserve different stations for training and validation.
+
+```bash
+python -m nytrl.train --field PATH
+```
+
+Replace `PATH` with the folder containing these files. By default the detector runs before window extraction. To supply a mask, include a binary `mask` array matching the length of `record` in every archive and pass `--mask-source mask`.
 
 ## Access
 

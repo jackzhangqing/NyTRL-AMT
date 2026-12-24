@@ -5,10 +5,9 @@ import numpy as np
 import torch
 from torch.utils.data import Dataset
 
+from .demo import make_demo_record
 from .mask import make_mask
 from .model import WINDOW
-
-FIELD = Path(__file__).resolve().parents[1] / "data" / "field"
 
 
 def read_record(path, mask_source="regenerate", seed=0):
@@ -19,8 +18,10 @@ def read_record(path, mask_source="regenerate", seed=0):
             raise ValueError("Expected a finite one-component record with at least 6000 samples.")
         if mask_source == "regenerate":
             mask = make_mask(x, seed=seed)
-        elif mask_source in ("mask", "archived_mask"):
-            mask = bundle[mask_source]
+        elif mask_source == "mask":
+            if "mask" not in bundle:
+                raise ValueError(f"Missing mask in {path}. Use --mask-source regenerate.")
+            mask = bundle["mask"]
         else:
             raise ValueError("Unsupported mask source.")
         if mask.shape != x.shape or not np.isin(mask, [0, 1]).all():
@@ -45,12 +46,18 @@ class Windows(Dataset):
     def __init__(self, folder, split, count, seed=0, mask_source="regenerate", mask_seed=0):
         if split not in ("train", "valid") or count < 1:
             raise ValueError("Choose train or valid and a positive window count.")
-        paths = sorted(Path(folder).glob(split + "_*.npz"))
-        if not paths:
-            raise FileNotFoundError(f"No {split} records found in {folder}.")
-        self.records = [read_record(path, mask_source, mask_seed) for path in paths]
+        self.seed = seed + int(split == "valid")
+        if folder is None:
+            if mask_source != "regenerate":
+                raise ValueError("Stored masks require --field PATH.")
+            x = make_demo_record(self.seed)
+            self.records = [(x, make_mask(x, seed=mask_seed))]
+        else:
+            paths = sorted(Path(folder).glob(split + "_*.npz"))
+            if not paths:
+                raise FileNotFoundError(f"No {split} records found in {folder}.")
+            self.records = [read_record(path, mask_source, mask_seed) for path in paths]
         self.count = count
-        self.seed = seed
         self.draw(0)
 
     def draw(self, epoch):

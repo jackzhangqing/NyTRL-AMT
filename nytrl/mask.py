@@ -84,9 +84,11 @@ def make_mask(record, seed=0):
 
 
 def main():
-    """Read a numeric NPY vector or the record field of an NPZ archive."""
+    """Use a generated demo trace or a user-provided numeric record."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", type=Path, help="Input .npy or .npz file")
+    inputs = parser.add_mutually_exclusive_group(required=True)
+    inputs.add_argument("source", type=Path, nargs="?", help="Input .npy or .npz file")
+    inputs.add_argument("--demo", action="store_true", help="Generate a test trace in memory")
     parser.add_argument("--seed", type=int, default=0, help="Non-negative random seed")
     parser.add_argument("--output", type=Path, help="Optional new .npy file")
     args = parser.parse_args()
@@ -95,14 +97,18 @@ def main():
     if args.output is not None and args.output.suffix.lower() != ".npy":
         parser.error("--output must have a .npy extension.")
     try:
-        data = np.load(args.source, allow_pickle=False)
-        if isinstance(data, np.lib.npyio.NpzFile):
-            with data as archive:
-                if "record" not in archive:
-                    parser.error("The input archive must contain a record field.")
-                record = archive["record"]
+        if args.demo:
+            from .demo import make_demo_record
+            record = make_demo_record(seed=0)
         else:
-            record = data
+            data = np.load(args.source, allow_pickle=False)
+            if isinstance(data, np.lib.npyio.NpzFile):
+                with data as archive:
+                    if "record" not in archive:
+                        parser.error("The input archive must contain a record field.")
+                    record = archive["record"]
+            else:
+                record = data
         mask = make_mask(record, args.seed)
         if args.output is not None:
             with args.output.open("xb") as stream:

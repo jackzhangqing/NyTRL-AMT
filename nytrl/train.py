@@ -1,4 +1,4 @@
-"""Train in memory. Use small demonstration settings unless a schedule is specified."""
+"""Train in memory on procedural signals or user-supplied records."""
 import argparse
 import copy
 from dataclasses import dataclass
@@ -8,7 +8,7 @@ from pathlib import Path
 import torch
 from torch.utils.data import DataLoader
 
-from .data import FIELD, Windows
+from .data import Windows
 from .loss import masked_loss
 from .model import NyTRL
 
@@ -47,12 +47,14 @@ def _epoch(model, loader, device, rescale, optimizer=None):
     return total / len(loader.dataset)
 
 
-def fit(folder=FIELD, schedule=DEMO, seed=0, device="cpu",
+def fit(folder=None, schedule=DEMO, seed=0, device="cpu",
         mask_source="regenerate", mask_seed=0, rescale=False):
     """Select the lowest validation loss in memory. No files are written."""
+    if schedule == MANUSCRIPT and folder is None:
+        raise ValueError("The manuscript schedule requires --field PATH.")
     torch.manual_seed(seed)
     train = Windows(folder, "train", schedule.train_windows, seed, mask_source, mask_seed)
-    valid = Windows(folder, "valid", schedule.valid_windows, seed + 1, mask_source, mask_seed)
+    valid = Windows(folder, "valid", schedule.valid_windows, seed, mask_source, mask_seed)
     batches = DataLoader(train, batch_size=schedule.batch_size)
     validation = DataLoader(valid, batch_size=schedule.batch_size)
     model = NyTRL().to(device)
@@ -79,18 +81,24 @@ def fit(folder=FIELD, schedule=DEMO, seed=0, device="cpu",
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--field", type=Path, default=FIELD)
+    parser.add_argument("--field", type=Path, metavar="PATH",
+                        help="Folder of train_*.npz and valid_*.npz records. "
+                             "Omit to generate toy signals in memory.")
     parser.add_argument("--schedule", choices=("demo", "manuscript"), default="demo")
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--mask-seed", type=int, default=0)
-    parser.add_argument("--mask-source", choices=("regenerate", "mask", "archived_mask"),
+    parser.add_argument("--mask-source", choices=("regenerate", "mask"),
                         default="regenerate")
     parser.add_argument("--rescale", action="store_true",
                         help="Use the source utility's (coefficient + 1) / 2 convention.")
     for option in ("epochs", "batch-size", "train-windows", "valid-windows"):
         parser.add_argument("--" + option, type=int)
     args = parser.parse_args()
+    if args.field is None and args.schedule == "manuscript":
+        parser.error("--schedule manuscript requires --field PATH.")
+    if args.field is None and args.mask_source == "mask":
+        parser.error("--mask-source mask requires --field PATH.")
     defaults = MANUSCRIPT if args.schedule == "manuscript" else DEMO
     values = vars(defaults).copy()
     for key in values:
@@ -103,6 +111,8 @@ def main():
         parser.error("Seeds must be non-negative.")
     if args.device == "cpu" and args.schedule == "demo":
         torch.set_num_threads(min(4, torch.get_num_threads()))
+    if args.field is None:
+        print("Demo only: using procedural toy signals generated in memory.")
     fit(args.field, Schedule(**values), args.seed, args.device, args.mask_source,
         args.mask_seed, args.rescale)
     print("Training and validation complete. No model or predictions were saved.")

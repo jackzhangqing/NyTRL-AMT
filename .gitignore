@@ -17,3 +17,7 @@ __pycache__/
 runs/
 results/
 checkpoints/
+/data/field/
+train_*.npz
+valid_*.npz
+/docs/assets/traces.js

@@ -8,7 +8,7 @@ button {background:none;border:0;color:inherit;cursor:pointer;font:inherit;paddi
 .skip {position:absolute;left:5px;top:-100px;background:white;padding:1em}
 .skip:focus {top:5px;z-index:4}
 .wrap {width:min(1180px,89%);margin:auto}
-nav,.brand,.nav,.line,.actions,.selector {display:flex;align-items:center}
+nav,.brand,.nav,.line,.actions {display:flex;align-items:center}
 nav,.line {justify-content:space-between;gap:18px}
 nav {height:76px;font-size:15px;font-weight:600}
 .brand {font-size:25px;letter-spacing:-.8px;gap:10px;font-weight:700}
@@ -17,7 +17,7 @@ nav {height:76px;font-size:15px;font-weight:600}
 .repo {border:1px solid #bccfce;border-radius:5px;padding:6px 16px}
 .repo span,.button span {margin-left:8px}
 .intro,footer {background:var(--blue);color:#f7fafa}
-.hero,.sectionhead,article,.run,.contact {display:grid;gap:6%;align-items:center}
+.hero,article,.run,.contact {display:grid;gap:6%;align-items:center}
 .hero {grid-template-columns:1fr 1fr;gap:5%;padding:clamp(55px,6vw,95px) 0}
 p,h1,h2,h3 {margin:0}
 h1,h2,h3 {font-family:var(--serif);font-weight:400;line-height:1.1;letter-spacing:-.035em;text-wrap:balance}
@@ -29,39 +29,26 @@ p {color:var(--muted)}
 .tag,.num,.mono,.terminal .line {font:600 12px/1.4 Consolas,"Courier New",monospace;letter-spacing:.115em;text-transform:uppercase;color:var(--sea)}
 .tag {margin:0 0 18px}
 .mono {text-transform:none}
-.intro .tag, footer .tag,.intro .mono,.instrument a,footer a,.intro .textlink {color:var(--mint)}
+.intro .tag, footer .tag,.intro .mono,.survey a,footer a,.intro .textlink {color:var(--mint)}
 .lead {color:#d3e6eb;font-size:clamp(16px,1.25vw,18px);line-height:1.6;margin:21px 0 18px;max-width:52ch}
 .authors {font-size:14px;color:#b2cfd5;text-wrap:balance}
 .actions {flex-wrap:wrap;gap:17px 26px;margin-top:30px;font-size:15px;font-weight:600}
 .button {background:var(--sea);color:#fff;border-radius:5px;padding:12px 19px}
 .intro .button {background:var(--mint);color:#0c303e}
 .button:hover {filter:brightness(1.06);text-decoration:none}
-.textlink,.scope a,.field a {color:var(--sea);font-weight:600}
+.textlink,.scope a {color:var(--sea);font-weight:600}
 .textlink {border-bottom:1px solid currentColor}
 .textlink:hover {text-decoration:none}
-.instrument {background:#103b49;border:1px solid #3b6370;padding:clamp(18px,2vw,30px);border-radius:12px;min-width:0}
-.instrument h2 {font:600 19px/1.2 "Segoe UI",Arial,sans-serif;letter-spacing:0}
-.selector {border:1px solid #4c727b;border-radius:6px;padding:3px;gap:2px;font-size:14px;font-weight:600}
-.instrument .selector {margin:20px 0 15px;color:#d3e6eb}
-.selector button {flex:1;padding:6px 8px;border-radius:3px;white-space:nowrap}
-.selector button:hover {box-shadow:inset 0 0 0 1px #95bcb4}
-.selector button[aria-pressed=true] {color:var(--blue);background:var(--mint)}
-.trace {display:block;width:100%;height:auto;overflow:visible}
-.trace text {font-family:"Segoe UI",Arial,sans-serif;font-size:12px}
-.hint,.note {font-size:14px}
-.hint {color:#c1dbe0;margin-top:10px;min-height:3.16em}
+.survey {background:#103b49;border:1px solid #3b6370;padding:clamp(18px,2vw,30px);border-radius:12px;min-width:0}
+.survey h2 {font:600 19px/1.2 "Segoe UI",Arial,sans-serif;letter-spacing:0}
+.survey {margin:0}
+.survey .plate {display:block;margin:22px 0 17px;color:var(--sea);padding:13px}
+.survey .plate span {margin:8px 3px 0}
+.survey figcaption {color:#d3e6eb;font-size:15px;line-height:1.6}
 .rule {border-top:1px solid var(--line);padding-top:16px;margin-top:18px;font-size:14px}
 .rule a {flex-shrink:0;font-weight:600}
-.instrument .rule,footer .rule {border-color:#45646d;color:#b9d2d9;font-size:13px}
+.survey .rule,footer .rule {border-color:#45646d;color:#b9d2d9;font-size:13px}
 .block {padding:clamp(60px,6vw,90px) 0}
-.sectionhead {grid-template-columns:1.1fr 1fr;align-items:end}
-.sectionhead>p {font-size:17px}
-.field {border:1px solid var(--line);border-radius:9px;padding:clamp(18px,2.2vw,34px);margin-top:32px}
-.field .selector {border-color:var(--line);width:min(320px,100%)}
-.field button[aria-pressed=true] {background:var(--sea);color:white}
-.field .trace {margin-top:14px}
-.field .rule {color:var(--muted)}
-.note {margin:16px 0 0;max-width:110ch;line-height:1.65}
 .figures {background:var(--mist)}
 .figures h2 {margin-bottom:42px}
 article {grid-template-columns:31% 1fr;gap:7%;padding:44px 0;border-top:1px solid var(--line)}
@@ -84,14 +71,12 @@ footer .rule {padding:22px 0}
 dialog {width:min(96vw,1660px);max-width:96vw;max-height:96vh;border:0;border-radius:6px;padding:16px;color:var(--ink)}
 dialog::backdrop {background:#00191edf}
 dialog .line {font-weight:600;color:var(--sea);margin-bottom:15px}
-.viewport {display:grid;place-items:center;overflow:auto;max-height:82vh}
-.viewport img {display:block;max-width:100%;max-height:81vh;cursor:zoom-in}
+.viewport {display:flex;overflow:auto;max-height:82vh}
+.viewport img {display:block;margin:auto;flex:none;max-width:100%;max-height:81vh;cursor:zoom-in}
 .viewport img.expanded {max-width:none;max-height:none;cursor:zoom-out}
 @media(max-width:1000px){
  .wrap {width:91%}
  .hero {grid-template-columns:.94fr 1fr;gap:4%}
- .instrument .selector {font-size:12px}
- .selector button {padding:7px 4px}
  .mono {letter-spacing:.04em}
  .actions {gap:12px 18px}
  article {grid-template-columns:35% 1fr;gap:5%}
@@ -100,28 +85,22 @@ dialog .line {font-weight:600;color:var(--sea);margin-bottom:15px}
  .wrap {width:min(90%,680px)}
  nav {height:auto;padding:13px 0;flex-wrap:wrap;gap:12px}
  .nav {order:3;width:100%;gap:10px;justify-content:space-between;font-size:14px}
- .hero,.sectionhead,article,.run,.contact {grid-template-columns:100%;gap:25px}
+ .hero,article,.run,.contact {grid-template-columns:100%;gap:25px}
  .hero {padding:48px 0}
  h1 {font-size:clamp(41px,7.6vw,58px)}
- .instrument .selector {font-size:14px}
  .hero .actions {margin:25px 0 10px}
  .scope {border-left:0;padding:22px 0 0;border-top:1px solid var(--line)}
  .contact {gap:6px;padding:42px 0 20px}
- .field .line,.line.rule {flex-wrap:wrap;gap:12px}
+ .line.rule {flex-wrap:wrap;gap:12px}
  article {padding:32px 0}
- .sectionhead {gap:16px}
 }
 @media(max-width:500px){
  body {font-size:15px}
- .instrument,.field {padding:15px}
+ .survey {padding:15px}
  .nav {font-size:13px}
- .instrument .selector {font-size:12px;gap:0}
- .selector button {padding:7px 3px}
  .tag,.mono {font-size:11px}
- .trace text {font-size:11px}
  .actions {font-size:14px}
  .button {padding:11px 13px}
  .terminal {padding:15px}
  .terminal pre {font-size:12px}
- .sectionhead>p {font-size:16px}
 }

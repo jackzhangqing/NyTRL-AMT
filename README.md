@@ -16,11 +16,23 @@ Anthropogenic interference can distort impedance estimates in audio-magnetotellu
 
 In synthetic tests with composite interference, NyTRL brought apparent resistivity and phase closer to the reference curves. At a station in Guizhou, it reduced low-frequency excursions in both responses. At Shanshulin, the responses varied more smoothly across periods, although some low-frequency anomalies remained.
 
-![Figure 4. NyTRL workflow, from detection and reconstruction to assessment of the electromagnetic responses.](docs/assets/Fig04-nytrl-workflow.png)
+## Survey coverage and interference characteristics
+
+[![Figure 1. Survey locations, station counts and mean record lengths for northeastern China, Guizhou and Shanshulin.](docs/assets/Fig01-survey-areas.png)](docs/assets/Fig01-survey-areas.pdf)
+
+**Figure 1. Survey coverage in China, 2018–2024.** Of the 1,170 stations, 211 were in northeastern China, 871 in Guizhou and 88 at Shanshulin. Mean record length was greatest in northeastern China. [Open the original PDF](docs/assets/Fig01-survey-areas.pdf).
+
+![Figure 2. Two examples of each of seven interference patterns in AMT records.](docs/assets/Fig02-interference-types.png)
+
+**Figure 2. Interference waveforms.** The rows show square waves, pulses, triangular disturbances, steps, quasi-sinusoidal oscillations, power-frequency interference and composite disturbances. Notice the small fluctuations superimposed on the plateaus.
+
+![Figure 3. Time series and amplitude distributions for the AMT background, composite interference and their sum.](docs/assets/Fig03-signal-statistics.png)
+
+**Figure 3. Waveforms and amplitude distributions.** The mixture retains the plateaus and oscillations of the interference. The background introduces smaller variations within each plateau. Vertical scales differ between panels.
 
 ## Run a small example
 
-The PyTorch example uses two AMT field excerpts for training and a third for validation. The four [synthetic examples](data/README.md#synthetic-inputs) illustrate how interference is added to a field background.
+The default commands use test signals generated in memory. They require no field files. The four [synthetic examples](data/README.md#synthetic-inputs) illustrate signal addition separately.
 
 Use Python 3.8 or later in an environment with compatible NumPy and PyTorch builds. The CPU checks used Python 3.8, NumPy 1.24.4 and PyTorch 2.3.0 or 2.4.1.
 
@@ -28,7 +40,7 @@ Use Python 3.8 or later in an environment with compatible NumPy and PyTorch buil
 git clone https://github.com/jackzhangqing/NyTRL-AMT.git
 cd NyTRL-AMT
 python -m pip install -r requirements.txt
-python -m nytrl.mask data/field/train_a_Ex.npz --seed 0 --output mask.npy
+python -m nytrl.mask --demo --seed 0 --output mask.npy
 python -m nytrl.train
 python -m unittest discover -s tests -v
 ```
@@ -75,7 +87,9 @@ In normalised coordinates the recovered field is $x-M\odot g_\theta(x)$. An iden
 | Epochs | 1 | 100 |
 | Initial learning rate | 0.0001 | 0.0001 |
 
-The `--schedule manuscript` option sets the reported counts and learning rate. It requires substantial memory. On the bundled excerpts it would repeatedly sample the same three short records. For a larger collection use `--field PATH` with separate `train_*.npz` and `valid_*.npz` records. Assign stations to splits before window sampling. The reference uses Adam with betas (0.9, 0.99), epsilon $10^{-8}$, weight decay $10^{-4}$ and ReduceLROnPlateau with patience 10 and factor 0.5. The manuscript describes a qualitative review of persistence spectra. This release uses an epoch limit and implements no automatic spectral stopping test.
+The `--schedule manuscript` option sets the reported counts and learning rate. It requires substantial memory and a user-supplied folder specified with `--field PATH`. See the [input format](data/README.md#using-your-own-records) for training and validation. Assign stations to splits before window sampling.
+
+The reference uses Adam with betas (0.9, 0.99), epsilon $10^{-8}$, weight decay $10^{-4}$ and ReduceLROnPlateau with patience 10 and factor 0.5. The manuscript describes a qualitative review of persistence spectra. This release uses an epoch limit and implements no automatic spectral stopping test.
 
 ## Data access and provenance
 
@@ -85,8 +99,6 @@ The `--schedule manuscript` option sets the reported counts and learning rate. I
 | Original experiments | The original software environment, final training split and checkpoint provenance remain unverified. |
 | Materials outside this release | Trained checkpoints, denoising outputs, experiment logs and evaluation pipelines |
 
-The [data guide](data/README.md) lists the archived and regenerated inputs. Requests for the complete field records at Guizhou station 101020U1 and Shanshulin station 001180U1 can be addressed to [Rujun Chen](mailto:chrujun@csu.edu.cn) or [Xinming Wu](mailto:xinmwu@ustc.edu.cn).
-
-Neither case station is included in these excerpts. The demonstration split applies only to this release. Station membership in the historical training run remains unverified because the working data collection cannot be linked to a final run manifest.
+Figures 1–3 illustrate the field dataset and the signal characteristics. The current distribution excludes the field training excerpts and their masks. The station membership of the original training run cannot be verified from the available records.
 
 The source project builds on Joey Litalien's PyTorch implementation of Noise2Noise. Its [MIT notice](UPSTREAM-LICENSE.txt) is retained for the upstream software. It does not cover the survey data or manuscript figures.

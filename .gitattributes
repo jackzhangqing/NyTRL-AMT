@@ -2,4 +2,3 @@
 *.png binary
 *.pdf binary
 *.npz binary
-docs/assets/traces.js -diff
