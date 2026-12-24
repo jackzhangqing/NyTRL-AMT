@@ -12,11 +12,11 @@ Qing Zhang, Rujun Chen, Xinming Wu and HongChun Yao
 
 NyTRL uses the contaminated observation as both network input and reconstruction target. The network receives a complete window. A binary detector mask selects the samples that contribute directly to reconstruction. The method interprets the selected part of the reconstruction as interference and retains the residual.
 
-This is a **reference implementation reconstructed from the manuscript and available source utilities**. It demonstrates the method with three field excerpts and four synthetic input examples. The original experiment environment, final training split and checkpoint provenance have not been verified. No checkpoints, denoising outputs, experiment logs or evaluation pipelines are distributed.
-
 ![Figure 4. NyTRL workflow, from detection and reconstruction to assessment of the electromagnetic responses.](docs/assets/Fig04-nytrl-workflow.png)
 
 ## Run a small example
+
+The PyTorch example uses two AMT field excerpts for training and a third for validation. The four [synthetic examples](data/README.md#synthetic-inputs) illustrate how interference is added to a field background.
 
 Use Python 3.8 or later in an environment with compatible NumPy and PyTorch builds. The CPU checks used Python 3.8, NumPy 1.24.4 and PyTorch 2.3.0 or 2.4.1.
 
@@ -74,6 +74,12 @@ In normalised coordinates the recovered field is $x-M\odot g_\theta(x)$. An iden
 The `--schedule manuscript` option sets the reported counts and learning rate. It requires substantial memory. On the bundled excerpts it would repeatedly sample the same three short records. For a larger collection use `--field PATH` with separate `train_*.npz` and `valid_*.npz` records. Assign stations to splits before window sampling. The reference uses Adam with betas (0.9, 0.99), epsilon $10^{-8}$, weight decay $10^{-4}$ and ReduceLROnPlateau with patience 10 and factor 0.5. The manuscript describes a qualitative review of persistence spectra. This release uses an epoch limit and implements no automatic spectral stopping test.
 
 ## Data access and provenance
+
+| Item | Scope |
+| --- | --- |
+| Code | PyTorch reference implementation rebuilt from the manuscript and available source utilities |
+| Original experiments | The original software environment, final training split and checkpoint provenance remain unverified. |
+| Materials outside this release | Trained checkpoints, denoising outputs, experiment logs and evaluation pipelines |
 
 The [data guide](data/README.md) lists the archived and regenerated inputs. Requests for the complete field records at Guizhou station 101020U1 and Shanshulin station 001180U1 can be addressed to [Rujun Chen](mailto:chrujun@csu.edu.cn) or [Xinming Wu](mailto:xinmwu@ustc.edu.cn).
 
