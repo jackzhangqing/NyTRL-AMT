@@ -10,7 +10,11 @@ Qing Zhang, Rujun Chen, Xinming Wu and HongChun Yao
 
 <!-- · [Download ZIP](https://github.com/jackzhangqing/NyTRL-AMT/archive/refs/heads/main.zip) -->
 
-NyTRL uses the contaminated observation as both network input and reconstruction target. The network receives a complete window. A binary detector mask selects the samples that contribute directly to reconstruction. The method interprets the selected part of the reconstruction as interference and retains the residual.
+## Abstract
+
+Anthropogenic interference can distort impedance estimates in audio-magnetotelluric (AMT) surveys. In a field dataset from 1,170 stations across three survey areas in China, we found that many disturbances recur more regularly than natural electromagnetic fluctuations. Noisy-target reversed learning (NyTRL) exploits this difference without requiring clean training targets. A multiscale detector identifies intervals in which a one-dimensional convolutional network learns to reconstruct the contaminated observation. We subtract the reconstruction only within those intervals.
+
+In synthetic tests with composite interference, NyTRL brought apparent resistivity and phase closer to the reference curves. At a station in Guizhou, it reduced low-frequency excursions in both responses. At Shanshulin, the responses varied more smoothly across periods, although some low-frequency anomalies remained.
 
 ![Figure 4. NyTRL workflow, from detection and reconstruction to assessment of the electromagnetic responses.](docs/assets/Fig04-nytrl-workflow.png)
 
