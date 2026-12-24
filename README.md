@@ -86,7 +86,7 @@ By default, the code clips each coefficient to $[0,1]$ before taking fractional 
 
 In normalised coordinates the recovered field is $x-M\odot g_\theta(x)$. An identity mapping makes the masked loss zero and removes the entire selected part of the record. Reduced skip connectivity limits direct copying. Low loss alone cannot demonstrate preservation of the natural field.
 
-## Training settings and scope
+<!-- ## Training settings and scope
 
 | Setting | Demo | `--schedule manuscript` | Reported study |
 | --- | --- | --- | --- |
@@ -100,7 +100,7 @@ In normalised coordinates the recovered field is $x-M\odot g_\theta(x)$. An iden
 
 Use `--schedule manuscript --field PATH` with [your own training and validation records](data/README.md#using-your-own-records). Split stations before drawing windows. The 1024-window batch requires substantial memory.
 
-Adam uses betas (0.9, 0.99), epsilon $10^{-8}$ and weight decay $10^{-4}$. ReduceLROnPlateau monitors validation loss with patience 10 and factor 0.5.
+Adam uses betas (0.9, 0.99), epsilon $10^{-8}$ and weight decay $10^{-4}$. ReduceLROnPlateau monitors validation loss with patience 10 and factor 0.5. -->
 
 ## Data access and provenance
 
