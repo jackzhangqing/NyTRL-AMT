@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="NyTRL for audio-magnetotelluric records. Explore the observations, detector masks, synthetic input examples and PyTorch reference implementation.">
+  <title>NyTRL · Self-supervised learning for AMT data</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="assets/traces.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#records">Skip to field data</a>
+<header id="top"><nav class="wrap" aria-label="Main navigation">
+  <a class="brand" href="#top"><svg aria-hidden="true" width="38" height="34" viewBox="0 0 38 34"><path d="M1 17h6l3-8 4 19 5-25 5 23 4-14 3 5h6" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" fill="none"/></svg>NyTRL</a>
+  <div class="nav"><a href="#records">Field data</a><a href="#method">Figures</a><a href="#code">Code &amp; data</a><a href="#contact">Contact</a></div>
+  <a class="repo" href="https://github.com/jackzhangqing/NyTRL-AMT">GitHub <span aria-hidden="true">↗</span></a>
+</nav></header>
+<main>
+<section class="intro">
+ <div class="wrap hero">
+  <div>
+   <p class="tag">Audio-magnetotellurics &nbsp; / &nbsp; NyTRL</p>
+   <h1>Suppressing structured interference in <em>AMT data</em></h1>
+   <p class="lead">Can a network learn the interference from a single contaminated record? Noisy-target reversed learning estimates recurring disturbances and subtracts them only where a detector marks the record.</p>
+   <p class="authors">Qing Zhang, Rujun Chen, Xinming Wu and HongChun Yao</p>
+   <div class="actions"><a class="button" href="#code">Get code &amp; data <span>↓</span></a><a class="textlink" href="#method">Explore the figures</a></div>
+  </div>
+  <div class="instrument">
+   <div class="line"><h2>Synthetic inputs</h2><span class="mono">150 Hz</span></div>
+   <div id="cases" class="selector" aria-label="Interference type" role="group">
+    <button data-id="composite" aria-pressed="true">Composite</button><button data-id="square" aria-pressed="false">Square</button><button data-id="triangular" aria-pressed="false">Triangular</button><button data-id="impulse" aria-pressed="false">Impulse</button>
+   </div>
+   <svg class="trace" id="synth" role="img" aria-label="Background, interference and their sum over 21.33 seconds"></svg>
+   <p id="caseInfo" class="hint" aria-live="polite">The archived composite example combines several disturbances with a field background.</p>
+   <div class="line rule"><span>3,200 samples · separate scales</span><a id="caseLink" href="https://raw.githubusercontent.com/jackzhangqing/NyTRL-AMT/main/data/synthetic/composite.npz">Download NPZ ↓</a></div>
+  </div>
+ </div>
+</section>
+<section id="records" class="wrap block">
+ <div class="sectionhead"><div><p class="tag">Field excerpts</p><h2>Where does the mask act?</h2></div><p>Choose a component to see the observation and two masks on the same time axis. Each coloured interval marks samples selected for reconstruction.</p></div>
+ <div class="field">
+  <div class="line"><div id="channels" role="group" aria-label="Field record" class="selector">
+    <button data-id="train_a_Ex" aria-pressed="true">A · E<sub>x</sub></button><button data-id="train_b_Hy" aria-pressed="false">B · H<sub>y</sub></button><button data-id="valid_c_Ey" aria-pressed="false">C · E<sub>y</sub></button>
+  </div><span class="mono">38,400 samples · 256 s</span></div>
+  <svg class="trace" id="record" role="img" aria-label="Field observation and regenerated and archived detector masks"></svg>
+  <div class="line rule"><span id="maskInfo" aria-live="polite"></span><a id="maskLink" href="https://raw.githubusercontent.com/jackzhangqing/NyTRL-AMT/main/data/field/train_a_Ex.npz">Download NPZ ↓</a></div>
+ </div>
+ <p class="note">Each trace shows the range in consecutive 32-sample bins. Masks retain their original boundaries. The first mask follows the equations in the manuscript with a fixed random seed of 0. The second comes from the archived detector. The original random draws and exact processing version are unknown. Both masks are estimates.</p>
+</section>
+<section id="method" class="figures">
+ <div class="wrap block">
+   <p class="tag">Manuscript figures</p><h2>From field observations to the training target</h2>
+   <article><div><span class="num">Fig. 02</span><h3>Interference in the field</h3><p>Compare the flat steps of a square wave with the narrow spikes of a pulse train. A short window can capture one abrupt excursion while missing the pattern that makes it recognisable.</p><p>The seven rows describe waveform shapes. A single record can contain several of them.</p></div>
+   <a class="plate" href="assets/Fig02-interference-types.png"><img src="assets/Fig02-interference-types.png" alt="Seven pairs of field traces illustrate square waves, pulses, triangular and step changes, quasi-sinusoidal, power-frequency and composite interference." width="1357" height="931" loading="lazy"><span>View full size ↗</span></a></article>
+   <article><div><span class="num">Fig. 03</span><h3>What survives superposition?</h3><p>The quiet background, the interference and their sum occupy successive columns. The mixture retains the large plateaus, yet small fluctuations remain visible on them.</p><p>Read each waveform with the amplitude distribution below it. The vertical scales differ.</p></div>
+   <a class="plate" href="assets/Fig03-signal-statistics.png"><img src="assets/Fig03-signal-statistics.png" alt="The amplitude distribution of the mixture resembles that of the composite interference. The background is tightly centred near zero." width="1920" height="816" loading="lazy"><span>View full size ↗</span></a></article>
+   <article><div><span class="num">Fig. 04</span><h3>The NyTRL workflow</h3><p>Four block lengths localise candidate intervals on the continuous record. The network sees the entire 6,000-sample window. The same mask selects samples on both sides of the loss.</p><p>Only the masked reconstruction is subtracted. The response plots on the right illustrate the subsequent assessment in the study.</p></div>
+   <a class="plate" href="assets/Fig04-nytrl-workflow.png"><img src="assets/Fig04-nytrl-workflow.png" alt="Workflow from AMT records through multiscale detection, waveform reconstruction and subtraction to checks of electromagnetic responses." width="1909" height="1041" loading="lazy"><span>View full size ↗</span></a></article>
+   <article><div><span class="num">Fig. 05</span><h3>One observation, two roles</h3><p>The first two schemes require a clean target or another noisy measurement. NyTRL uses the same observation as input and target.</p><p>Copying the observation can minimise this loss. Restricting the skip connections limits direct copying, but signal preservation still requires independent assessment.</p><a class="textlink" href="assets/Fig05-training-targets.pdf">Open original PDF ↗</a></div>
+   <a class="plate" href="assets/Fig05-training-targets.png"><img src="assets/Fig05-training-targets.png" alt="Three training diagrams compare a clean reference, a second noisy record and the observed record itself as targets." width="2100" height="1380" loading="lazy"><span>View full size ↗</span></a></article>
+ </div>
+</section>
+<section class="wrap block" id="code">
+ <p class="tag">Reference implementation</p><h2>Run the method</h2>
+ <div class="run">
+  <div><p>Start with the detector, then run a small training and validation pass on the field excerpts. The example stores no weights or denoised records.</p>
+  <div class="terminal"><div class="line"><span>Python · PyTorch</span><button id="copy">Copy commands</button></div>
+  <pre id="commands">git clone https://github.com/jackzhangqing/NyTRL-AMT.git
+cd NyTRL-AMT
+python -m pip install -r requirements.txt
+python -m nytrl.mask data/field/train_a_Ex.npz --output mask.npy
+python -m nytrl.train
+python -m unittest discover -s tests</pre></div>
+  <div class="actions"><a class="button" href="https://github.com/jackzhangqing/NyTRL-AMT/archive/refs/heads/main.zip">Download ZIP ↓</a><a class="textlink" href="https://github.com/jackzhangqing/NyTRL-AMT#readme">Read the guide ↗</a></div></div>
+  <div class="scope"><h3>What is included?</h3>
+  <p><a href="https://github.com/jackzhangqing/NyTRL-AMT/tree/main/nytrl">Python modules ↗</a><br>Mask generation, paired window selection, the two-skip network, masked MSE and MS-SSIM, and training.</p>
+  <p><a href="https://github.com/jackzhangqing/NyTRL-AMT/tree/main/data">Input data ↗</a><br>Three de-identified field excerpts, paired masks and four synthetic examples. The composite input is archived. Three single-type inputs were regenerated from the original definitions.</p>
+  <p>This reference implementation follows the manuscript. The examples demonstrate the method. Reproducing the full experiments would require the original training split, software version and model parameters.</p></div>
+ </div>
+</section>
+</main>
+<footer id="contact"><div class="wrap"><div class="contact"><div><p class="tag">Data requests</p><h2>Corresponding authors</h2><p>The complete field records for the two case studies are available from the corresponding authors upon reasonable request.</p></div>
+<div><p>Rujun Chen<br><a href="mailto:chrujun@csu.edu.cn">chrujun@csu.edu.cn</a></p><p>Xinming Wu<br><a href="mailto:xinmwu@ustc.edu.cn">xinmwu@ustc.edu.cn</a></p></div></div>
+<div class="line rule"><span>NyTRL · Audio-magnetotellurics</span><a href="#top">Back to top ↑</a></div></div></footer>
+<dialog id="zoom"><div class="line"><a id="imagefile" href="assets/Fig02-interference-types.png">Open image ↗</a><button id="close">Close ×</button></div><div class="viewport"><img alt="" id="large"></div></dialog>
+</body></html>
