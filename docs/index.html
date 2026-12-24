@@ -47,7 +47,7 @@
  <div class="run">
   <div><p>Run the detector and a short training example on test signals generated in memory. No field files are required. The example saves no trained models or denoised records.</p>
   <div class="terminal"><div class="line"><span>Python · PyTorch</span><button id="copy">Copy commands</button></div>
-  <pre id="commands">git clone https://github.com/jackzhangqing/NyTRL-AMT.git
+  <pre id="commands">git clone --depth 1 https://github.com/jackzhangqing/NyTRL-AMT.git
 cd NyTRL-AMT
 python -m pip install -r requirements.txt
 python -m nytrl.mask --demo --seed 0 --output mask.npy
@@ -56,6 +56,7 @@ python -m unittest discover -s tests</pre></div>
   <div class="actions"><a class="button" href="https://github.com/jackzhangqing/NyTRL-AMT/archive/refs/heads/main.zip">Download ZIP ↓</a><a class="textlink" href="https://github.com/jackzhangqing/NyTRL-AMT#readme">Read the guide ↗</a></div></div>
   <div class="scope"><h3>What is included?</h3>
   <p><a href="https://github.com/jackzhangqing/NyTRL-AMT/tree/main/nytrl">Python modules ↗</a><br>Mask generation, paired window selection, the two-skip network, masked MSE and MS-SSIM, and training.</p>
+  <p><a href="https://github.com/jackzhangqing/NyTRL-AMT/tree/main/data#field-training-excerpts">Training excerpts ↗</a><br>Two short records from different stations, each with 6,400 samples and both archived and regenerated masks. Together they occupy 43 KB.</p>
   <p><a href="https://github.com/jackzhangqing/NyTRL-AMT/tree/main/data">Synthetic examples ↗</a><br>Four inputs share a relatively quiet AMT background. The composite example is archived. Square waves, triangular disturbances and impulses follow the original simulation definitions.</p>
   <p>The reference implementation follows the manuscript. The full experiments require the original training split, software version and model parameters.</p></div>
  </div>

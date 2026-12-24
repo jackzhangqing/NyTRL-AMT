@@ -88,7 +88,7 @@ def main():
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--mask-seed", type=int, default=0)
-    parser.add_argument("--mask-source", choices=("regenerate", "mask"),
+    parser.add_argument("--mask-source", choices=("regenerate", "mask", "archived_mask"),
                         default="regenerate")
     parser.add_argument("--rescale", action="store_true",
                         help="Use the source utility's (coefficient + 1) / 2 convention.")
@@ -97,8 +97,8 @@ def main():
     args = parser.parse_args()
     if args.field is None and args.schedule == "manuscript":
         parser.error("--schedule manuscript requires --field PATH.")
-    if args.field is None and args.mask_source == "mask":
-        parser.error("--mask-source mask requires --field PATH.")
+    if args.field is None and args.mask_source != "regenerate":
+        parser.error("Stored masks require --field PATH.")
     defaults = MANUSCRIPT if args.schedule == "manuscript" else DEMO
     values = vars(defaults).copy()
     for key in values:

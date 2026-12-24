@@ -22,6 +22,7 @@ class Inputs(unittest.TestCase):
         manifest = (DATA / "SHA256SUMS").read_text().splitlines()
         expected = {"synthetic/" + name + ".npz"
                     for name in ("composite", "impulse", "square", "triangular")}
+        expected.update({"field/train_a_Ex.npz", "field/train_b_Hy.npz"})
         self.assertCountEqual([line.split()[1] for line in manifest], expected)
         self.assertEqual(set(DATA.rglob("*.npz")), {DATA / name for name in expected})
         for line in manifest:
@@ -32,6 +33,17 @@ class Inputs(unittest.TestCase):
                 for k in z.files:
                     self.assertIn(z[k].dtype.kind, "fui")
                     self.assertTrue(np.isfinite(z[k]).all())
+
+    def test_short_training_examples(self):
+        for name, differences in [("train_a_Ex.npz", 1600), ("train_b_Hy.npz", 0)]:
+            path = DATA / "field" / name
+            with np.load(path, allow_pickle=False) as bundle:
+                self.assertEqual(set(bundle.files), {"record", "mask", "archived_mask"})
+                self.assertTrue(all(bundle[key].shape == (6400,) for key in bundle.files))
+            x, stored = read_record(path, "mask")
+            _, archived = read_record(path, "archived_mask")
+            np.testing.assert_array_equal(stored, make_mask(x, seed=0))
+            self.assertEqual(np.count_nonzero(archived != stored), differences)
 
     def test_user_record_and_aligned_window(self):
         x = make_demo_record(7)

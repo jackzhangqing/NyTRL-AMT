@@ -18,10 +18,10 @@ def read_record(path, mask_source="regenerate", seed=0):
             raise ValueError("Expected a finite one-component record with at least 6000 samples.")
         if mask_source == "regenerate":
             mask = make_mask(x, seed=seed)
-        elif mask_source == "mask":
-            if "mask" not in bundle:
-                raise ValueError(f"Missing mask in {path}. Use --mask-source regenerate.")
-            mask = bundle["mask"]
+        elif mask_source in ("mask", "archived_mask"):
+            if mask_source not in bundle:
+                raise ValueError(f"Missing {mask_source} in {path}. Use --mask-source regenerate.")
+            mask = bundle[mask_source]
         else:
             raise ValueError("Unsupported mask source.")
         if mask.shape != x.shape or not np.isin(mask, [0, 1]).all():

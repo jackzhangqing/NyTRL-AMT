@@ -1,8 +1,31 @@
 # Example records
 
-The [three manuscript figures](../README.md#survey-coverage-and-interference-characteristics) show the survey areas, field interference and amplitude distributions. This release provides four synthetic input bundles. It excludes the field training excerpts and their detector masks.
+The [three manuscript figures](../README.md#survey-coverage-and-interference-characteristics) show the survey areas, field interference and amplitude distributions. This version includes two short training excerpts and four synthetic examples. It includes no field validation records.
 
-Each NPZ archive contains one-dimensional numeric arrays at 150 Hz. Load them with `allow_pickle=False`. The file [SHA256SUMS](SHA256SUMS) lists the four checksums.
+Each NPZ archive contains one-dimensional numeric arrays at 150 Hz. Load them with `allow_pickle=False`. The file [SHA256SUMS](SHA256SUMS) lists the six checksums.
+
+## Field training excerpts
+
+Each file covers one 6,400-sample block (42.67 s) from a different station in the training collection. The two components are independent examples and cannot be paired to estimate impedance.
+
+| File | Component | Samples | File size |
+| --- | --- | ---: | ---: |
+| [A](field/train_a_Ex.npz) | Electric $E_x$ | 6,400 | 13,654 bytes |
+| [B](field/train_b_Hy.npz) | Magnetic $H_y$ | 6,400 | 29,461 bytes |
+
+Each file contains the observed `record`, the matching slice of the original `archived_mask` and a `mask` regenerated on the released excerpt alone with seed 0. Both masks are binary detector estimates. The original random draws and exact processing version are unknown.
+
+In A, the archived mask selects 3,200 samples and the regenerated mask selects 1,600. The masks differ at 1,600 positions. In B, both masks select the entire interval. To check the regenerated masks, run the following from the repository root.
+
+```python
+from pathlib import Path
+import numpy as np
+from nytrl.mask import make_mask
+
+for path in sorted(Path("data/field").glob("train_*.npz")):
+    with np.load(path, allow_pickle=False) as bundle:
+        np.testing.assert_array_equal(make_mask(bundle["record"], seed=0), bundle["mask"])
+```
 
 ## Synthetic inputs
 
@@ -40,7 +63,7 @@ For training, prepare separate `train_*.npz` and `valid_*.npz` files in a folder
 python -m nytrl.train --field PATH
 ```
 
-Replace `PATH` with the folder containing these files. By default the detector runs before window extraction. To supply a mask, include a binary `mask` array matching the length of `record` in every archive and pass `--mask-source mask`.
+Replace `PATH` with the folder containing these files. The bundled excerpts alone do not provide a validation set. By default the detector runs before window extraction. To use a stored mask, pass `--mask-source mask` or `--mask-source archived_mask`. Each archive must contain the corresponding binary array matching the length of `record`.
 
 ## Access
 

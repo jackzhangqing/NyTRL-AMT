@@ -32,15 +32,15 @@ In synthetic tests with composite interference, NyTRL brought apparent resistivi
 
 ## Run a small example
 
-The default commands use test signals generated in memory. They require no field files. The four [synthetic examples](data/README.md#synthetic-inputs) illustrate signal addition separately.
+The default training demo generates test signals in memory. To inspect the detector on field data, use the [two training excerpts](data/README.md#field-training-excerpts) and their paired masks. The four [synthetic examples](data/README.md#synthetic-inputs) illustrate signal addition separately.
 
 Use Python 3.8 or later in an environment with compatible NumPy and PyTorch builds. The CPU checks used Python 3.8, NumPy 1.24.4 and PyTorch 2.3.0 or 2.4.1.
 
 ```bash
-git clone https://github.com/jackzhangqing/NyTRL-AMT.git
+git clone --depth 1 https://github.com/jackzhangqing/NyTRL-AMT.git
 cd NyTRL-AMT
 python -m pip install -r requirements.txt
-python -m nytrl.mask --demo --seed 0 --output mask.npy
+python -m nytrl.mask data/field/train_a_Ex.npz --seed 0 --output mask.npy
 python -m nytrl.train
 python -m unittest discover -s tests -v
 ```
@@ -99,6 +99,6 @@ The reference uses Adam with betas (0.9, 0.99), epsilon $10^{-8}$, weight decay 
 | Original experiments | The original software environment, final training split and checkpoint provenance remain unverified. |
 | Materials outside this release | Trained checkpoints, denoising outputs, experiment logs and evaluation pipelines |
 
-Figures 1–3 illustrate the field dataset and the signal characteristics. The current distribution excludes the field training excerpts and their masks. The station membership of the original training run cannot be verified from the available records.
+The release includes two 6,400-sample excerpts from the training collection, each with archived and regenerated detector masks. No field validation records are included in this version. The station membership of the original training run cannot be verified from the available records.
 
 The source project builds on Joey Litalien's PyTorch implementation of Noise2Noise. Its [MIT notice](UPSTREAM-LICENSE.txt) is retained for the upstream software. It does not cover the survey data or manuscript figures.
